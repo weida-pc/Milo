@@ -6,6 +6,7 @@
 | --- | --- | --- |
 | [Built-in Android TV or Google TV](#built-in-tvs) that passes the checks | On the TV itself, experimental | Use the TV remote or a separately supported TV integration. Standby can suspend Milo. |
 | [TV with HDMI-CEC](#tv-power-settings) and a compatible [HDMI player](#sticks-and-boxes) | On the stick or box | Enable CEC on both ends. Test wake, input selection and standby individually. |
+| [Amazon Fire TV Stick or Cube](#amazon-fire-tv) | Some Fire OS 7 and 8 models qualify for a trial if local ADB works | Wake and standby unverified on every Fire TV model |
 | HDMI display without working CEC | On the stick or box | Select the input and use separate power controls. An external IR controller would need its own setup. |
 | Display without HDMI | No direct HDMI connection | Outside this release's power-control path. |
 
@@ -43,6 +44,49 @@ For every row below, verify installation, local debugging and playback first. **
 | Other retail players | Dynalink Android TV Box, realme 4K Smart Google TV Stick, Android TV editions of other [Google TV partners](https://tv.google/partners/) |
 | Operator-supplied boxes | Verizon Stream TV, T-Mobile TVision HUB, DIRECTV Gemini and regional Android TV boxes **only** if the operator allows installing Milo, local debugging and a persistent background service. Treat locked firmware as unsupported. |
 
+## Amazon Fire TV
+
+**No Fire TV model has verified end-to-end Milo playback or HDMI power control.** Some Fire OS 7 and 8 devices are worth testing if you already own one. For a new purchase, the TiVo Stream 4K remains the only reference player.
+
+There are three separate checks.
+
+1. **Can the device run the APK?** Amazon [documents APK sideloading on Fire OS](https://developer.amazon.com/docs/fire-tv/installing-and-running-your-app). Milo requires [Android API 26 or higher](../android-host/AndroidManifest.xml) and 32-bit ARM app support. Fire OS 5 and 6 fall below that minimum. [Vega OS uses VPKG packages](https://developer.amazon.com/docs/cloud-app-program/amazon-cap-migrate-vega-os) and cannot run this Android APK.
+2. **Can the device control itself?** After the computer disconnects, [Milo runs ADB on the player](../android-host/src/local/milo/host/SetupProvider.java) and contacts the same device at `127.0.0.1:5555`. A computer may still be able to install an APK when [Fire OS blocks local ADB](https://arstechnica.com/gadgets/2024/02/amazon-bricks-long-standing-fire-tv-apps-with-latest-update/). [AFTVnews observed the block](https://www.aftvnews.com/amazon-blocks-long-running-fire-tv-capability-breaking-popular-apps-with-no-warning-and-giving-developers-the-runaround/) on **7.6.6.9** and **8.1.0.3**. Those are observed versions. An earlier build number alone cannot establish compatibility. If local ADB is blocked, this release cannot run independently on that device.
+3. **Do playback and power work?** A working local command still leaves Stremio startup, background operation, wake, input selection and standby to test. A Fire TV remote or Alexa's built-in TV controls may use another route, such as infrared.
+
+### Fire TV Stick and Cube models
+
+Find your edition under **Settings → My Fire TV → About**. Check the year and OS, especially for **HD** and **4K**. Model codes below are product identifiers shared by many devices. Amazon reuses some codes across editions. See [Amazon's device and OS table](https://developer.amazon.com/docs/device-specs/identify-fire-tv-devices) and [player specifications](https://developer.amazon.com/docs/fire-tv/device-specifications-fire-tv-streaming-media-player).
+
+| Fire TV model | Amazon model code | OS and Android API | Milo as a standalone host |
+| --- | --- | --- | --- |
+| Stick 1st gen (2014) | `AFTM` | Fire OS 5 · API 22 | Incompatible with Milo's minimum API |
+| Stick 2nd gen (2016–2019) | `AFTT` | Fire OS 5 · API 22 | Incompatible with Milo's minimum API |
+| Stick Basic Edition (2017) | `AFTT` | Fire OS 5 · API 22 | Incompatible with Milo's minimum API |
+| Stick 4K 1st gen (2018) | `AFTMM` | Fire OS 6 · API 25 | Incompatible with Milo's minimum API |
+| Stick Lite (2020) | `AFTSS` | Fire OS 7 · API 28 | Experimental if local ADB works |
+| Stick 3rd gen (2020) | `AFTSSS` | Fire OS 7 · API 28 | Experimental if local ADB works |
+| Stick 4K Max 1st gen (2021) | `AFTKA` | Fire OS 7 · API 28 | Experimental if local ADB works |
+| Stick 4K 2nd gen (2023) | `AFTKM` | Fire OS 8 · API 30 | Experimental if local ADB works |
+| Stick 4K Max 2nd gen (2023) | `AFTKRT` | Fire OS 8 · API 30 | Experimental if local ADB works |
+| Stick HD (2024) | `AFTSS` | Fire OS 7 · API 28 | Experimental if local ADB works |
+| Stick 4K Plus (2025) | `AFTMA08C15` | Fire OS 8 · API 30 | Experimental if local ADB works |
+| Stick 4K Select (2025) | `AFTCA002` | Vega OS | Incompatible APK format |
+| Stick HD (2026) | `AFTCL001` | Vega OS | Incompatible APK format |
+| Stick 4K 3rd gen (2026) | `AFTCR001` | Vega OS | Incompatible APK format |
+| Cube 1st gen (2018) | `AFTA` | Fire OS 6 · API 25 | Incompatible with Milo's minimum API |
+| Cube 2nd gen (2019) | `AFTR` | Fire OS 7 · API 28 | Experimental if local ADB works |
+| Cube 3rd gen (2022) | `AFTGAZL` | Fire OS 7 · API 28 | Experimental if local ADB works |
+
+**Fire TV televisions** can serve as HDMI displays for a separate player. A built-in Fire OS edition that meets the Android requirements would face the same local ADB check plus the [built-in TV standby limitation](#built-in-tvs). For hands-free power, use the [external HDMI route](#tv-power-settings).
+
+### Check a Fire OS device you already own
+
+1. Check the OS in the table before building. On an eligible Fire OS device, follow [Amazon's debugging instructions](https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device) on your trusted home network. Milo requires port 5555. Keep your serial number and IP address private.
+2. Run [the read-only check](#check-your-device). The report detects Amazon's `amazon.hardware.fire_tv` feature when available. **`localAdb: 'untested'`** means the command checked the device from the computer. It cannot prove what an app on the player can do.
+3. If the prerequisites pass, follow [setup](setup.md#2-start-on-the-computer). For an existing installation, [rebuild the APK](setup.md#update-or-remove) first. In 0.1.2, the installed app tries to read the Android API level through its own local ADB connection before asking for Alexa configuration. Approve the device's own debugging prompt if it appears. If the check fails, verify authorization. A timeout alone cannot identify the cause. Stop if it still fails. Creating a skill or enabling a public endpoint cannot fix a blocked local connection.
+4. Once the check passes, finish setup and run `npm run doctor`. Test a video with the setup computer off, then test [both power directions](#check-your-device) and repeat after a restart. Recheck after firmware updates. Only count the behaviors actually observed on that player and TV.
+
 ## Built-in TVs
 
 **No stick needed for a playback trial** on a TV that passes the host checks. Install both apps on the TV and leave it awake. Setup skips the external player's CEC and Matter controls when Android identifies the device as a display. For an unknown role, answer **No** to the separate HDMI player question when installing on a television.
@@ -70,7 +114,7 @@ Every row can use an external player if the TV has a compatible HDMI input. **Au
 | Samsung **Tizen** including The Frame, QLED, Neo QLED and OLED | External | [Anynet+ (HDMI-CEC)](https://www.samsung.com/ca/support/tv-audio-video/anynet-hdmi-cec-on-your-samsung-tv/) in External Device Manager |
 | LG **webOS** including OLED, QNED and NanoCell | External | [SIMPLINK (HDMI-CEC) and Auto Power Sync](https://www.lg.com/us/support/help-library/how-to-turn-your-tv-and-hdmi-devices-on-and-off-together--20155440742723) where available |
 | **Roku TV** including Roku, TCL, Hisense, onn., Sharp, Philips, RCA and Westinghouse models | External | System → Control other devices (CEC). Check 1-touch play and System standby where offered. Verify that the TV follows the player in both directions. |
-| **Fire TV** sets including Amazon, Insignia, Toshiba, Panasonic and Hisense editions | External | [Display & Sound → HDMI-CEC Devices](https://support.roku.com/article/configure-hdmi-settings-on-your-tv). Check 1-Touch Play and Power Control. |
+| **Fire TV** sets including Amazon, Insignia, Toshiba, Panasonic and Hisense editions | [Check Fire OS](#amazon-fire-tv). Use an external player for power. | [Display & Sound → HDMI-CEC Devices](https://support.roku.com/article/configure-hdmi-settings-on-your-tv). Check 1-Touch Play and Power Control. |
 | VIZIO **SmartCast / VIZIO OS** | External | [System → CEC](https://support.roku.com/article/configure-hdmi-settings-on-your-tv). Enable full CEC if available. |
 | Hisense, Toshiba or other **VIDAA** sets | External | HDMI & CEC or HDMI Control. Look for TV auto power on and device standby. |
 | Sony BRAVIA | Trial on Android variants | [BRAVIA Sync](https://www.sony.com/electronics/support/articles/00032613) and TV Auto Power On |
@@ -95,9 +139,8 @@ The player sends **One Touch Play** to wake the display and select its own HDMI 
 | --- | --- |
 | Apple TV HD and 4K, Roku Express, Premiere, Stick, Ultra and Streambar, Xumo Stream Box, traditional TiVo DVRs and Mini, game consoles | These operating systems cannot install the current Android host. Keep the TV and use a compatible Android HDMI player. |
 | Chromecast 1st, 2nd, 3rd Gen, Ultra and Cast-only receivers | May support CEC through their own ecosystem. They lack the Android TV app environment required by Milo. |
-| Amazon Fire TV Stick, Lite, HD, 4K, 4K Max, 4K Select, Cube and Fire TVs | Check [Amazon's OS table](https://developer.amazon.com/docs/device-specs/identify-fire-tv-devices). Vega OS cannot run this APK. Fire OS updates have [blocked on-device ADB](https://arstechnica.com/gadgets/2024/02/amazon-bricks-long-standing-fire-tv-apps-with-latest-update/). Debugging from a computer alone is insufficient. No supported Fire TV host in this release. |
 | Linux media players, Raspberry Pi OS, CoreELEC, LibreELEC, Windows, macOS, phones and tablets | Outside this Android TV installer. A device with HDMI output or its own CEC tools still needs a compatible Milo runtime. |
-| Android below 8, ARM64-only or x86 devices, locked boxes, devices offering only a changing debugging port | Fail one or more host requirements. A 64-bit processor can qualify if its Android build also runs 32-bit ARM apps. |
+| Android below 8, ARM64-only or x86 devices, locked boxes, devices offering only a changing debugging port | Fail one or more host requirements. A 64-bit processor can qualify if its Android build also runs 32-bit ARM apps. See the [Fire TV table](#amazon-fire-tv) for Fire OS and Vega OS. |
 
 ## Check your device
 

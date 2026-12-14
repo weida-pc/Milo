@@ -4,6 +4,8 @@ Allow time for a first build and two account sign-ins. Use a trusted home networ
 
 ## 1. Prepare the device
 
+**Fire TV owners** should check the [Fire TV Stick and Cube table](compatibility.md#amazon-fire-tv) first. Use [Amazon’s debugging menu](https://developer.amazon.com/docs/fire-tv/connecting-adb-to-device) in place of the standard Android TV menus in steps 3 and 4.
+
 1. Install and open **Stremio for Android TV**. Complete its own setup. Check that it plays a video with the internal player. English menus are recommended for subtitle recovery.
 2. For an external player, connect it to a wall adapter so it stays reachable in TV standby. For automatic power, turn on HDMI-CEC on both devices. Enable one-touch play if the stick offers it.
 3. Under Android TV **Settings → Device Preferences → About**, press **Build** seven times. Return to **Developer options** and enable the debugging option your firmware provides. The TiVo reference uses USB debugging. Some versions expose network debugging separately. Milo requires authorized TCP debugging on fixed port 5555. Stop here if the only option is a random pairing port.
@@ -14,7 +16,7 @@ Allow time for a first build and two account sign-ins. Use a trusted home networ
 1. Install [Node.js 24](https://nodejs.org/) with npm. Extract the project ZIP into a short, writable path. On Windows, open **Setup.cmd**. A terminal alternative is `npm run setup`.
 2. Review the Android SDK terms if prompted. The Windows wizard downloads the build tools, verifies the files and signs the app locally. Allow about 3 GB of free working space on the computer.
 3. Enter the **stick's** IP address. Approve the debugging request on the TV after verifying that you initiated it. Confirm installation of Milo. Keep the window open. If an approval times out, run setup again.
-4. The app starts a background service. Seeing the Milo screen means it has launched. Pairing happens in the next steps.
+4. The app starts a background service. Approve the second debugging prompt on the TV if it appears. That key belongs to Milo on the device. Wait for **On-device ADB verified** before creating the Alexa skill. The app checks its own access by reading the local Android API level. Playback and power still need separate tests.
 
 ## 3. Create your private skill
 
@@ -23,7 +25,7 @@ Allow time for a first build and two account sign-ins. Use a trusted home networ
 3. Open **Build → Interaction Model → JSON Editor**. Replace the editor contents with the entire [en-US.json](../alexa/en-US.json) file. **Save Model**, then **Build Model**. Check that the invocation name is `milo`.
 4. From the skill list, use **Copy Skill ID** or **View Skill ID**. Paste the full identifier beginning with `amzn1.ask.skill.` into the wizard.
 5. At the manifest prompt, press Enter for the single-film demo, or paste a trusted public HTTPS stream add-on URL ending in `/manifest.json`. Do not paste account keys or private URLs. Press Enter to keep Stremio’s subtitle settings, or type a language as it appears in Stremio. For a preconfigured single or combined subtitle track, type **custom** and supply a public HTTPS subtitle manifest, its exact track label and a three-letter language code. No provider is selected by default.
-6. Enable CEC only for a separate HDMI player. Setup skips these power options for an identified built-in display. Leave Matter off for the first setup unless you want a separate power switch in Alexa. Authorize the second TV debugging prompt. This key belongs to the local controller, which needs continued access after the computer disconnects.
+6. Enable CEC only for a separate HDMI player. Setup skips these power options for an identified built-in display. Leave Matter off for the first setup unless you want a separate power switch in Alexa.
 
 ## 4. Connect Alexa to the TV
 
@@ -44,6 +46,7 @@ Allow time for a first build and two account sign-ins. Use a trusted home networ
 
 | Symptom | Check |
 | --- | --- |
+| “Milo could not verify on-device ADB” | Check the TV for a second authorization prompt. Some [Fire OS builds](compatibility.md#amazon-fire-tv) block local ADB even if installation succeeds. Stop here if the app cannot verify local access. |
 | “Skill not supported” | Verify the Echo's registered account, English (US), development testing and the completed model build. Say “Alexa, open the Milo skill.” |
 | Wrong account or expired digits | Wait five minutes for a pending code to expire. Open Milo from the intended Echo. Five wrong codes invalidate the attempt. |
 | Endpoint unreachable | Rerun setup and check that the Tailscale node is online and authorized for Funnel. If the node name changed, update the skill endpoint. |

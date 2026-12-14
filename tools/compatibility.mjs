@@ -15,6 +15,12 @@ export function inspectHardware(shell) {
   const stremio = get('pm', 'list', 'packages', 'com.stremio.one')
     .split(/\r?\n/)
     .includes('package:com.stremio.one');
+  // Amazon's documented feature distinguishes Fire TV from other Android devices.
+  // Keep the rest of the feature list and all device identifiers out of the report.
+  const features = get('pm', 'list', 'features');
+  const fireTV = /^feature:/m.test(features)
+    ? /^feature:amazon\.hardware\.fire_tv(?:=\d+)?\s*$/m.test(features)
+    : null;
   const types = ['ro.hdmi.device_type', 'ro.hdmi.cec_device_types'].flatMap((key) =>
     get('getprop', key)
       .toLowerCase()
@@ -39,6 +45,8 @@ export function inspectHardware(shell) {
     ? 'Requirements unmet or unknown'
     : !stremio
       ? 'Install Stremio for Android TV first'
-      : 'Candidate only. Local ADB and playback still need testing';
-  return { api, armv7: arm, stremio, role, cec, power, host };
+      : fireTV
+        ? 'Experimental Fire TV. Firmware may block local ADB even when APK installation works. See docs/compatibility.md#amazon-fire-tv.'
+        : 'Candidate only. Local ADB and playback still need testing';
+  return { api, armv7: arm, stremio, fireTV, localAdb: 'untested', role, cec, power, host };
 }

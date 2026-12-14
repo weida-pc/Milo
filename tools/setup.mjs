@@ -2,7 +2,7 @@ import { inspectHardware } from './compatibility.mjs';
 import { execFileSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { createInterface } from 'node:readline/promises';
-import { setTimeout as wait } from 'node:timers/promises';
+import timers from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 import { validate, sampleManifest } from '../config.mjs';
 import { build, findAdb, apk } from './build.mjs';
@@ -91,8 +91,11 @@ export function bridge(
       const abi = shell('getprop', 'ro.product.cpu.abilist');
       if (!abi.split(',').includes('armeabi-v7a'))
         throw Error('This TV needs a different build. ARMv7 app support is required.');
-      if (Number(shell('getprop', 'ro.build.version.sdk')) < 26) throw Error('Android 8 or newer required.');
-      if (!shell('pm', 'list', 'packages', 'com.stremio.one').includes('package:'))
+      const api = Number(shell('getprop', 'ro.build.version.sdk'));
+      if (!Number.isInteger(api) || api < 26) throw Error('Android 8 or newer required.');
+      if (
+        !shell('pm', 'list', 'packages', 'com.stremio.one').split(/\r?\n/).includes('package:com.stremio.one')
+      )
         throw Error('Install and open Stremio for Android TV first.');
       if (shell('pm', 'list', 'packages', 'local.moviecaptain.host').includes('package:'))
         throw Error(
@@ -121,8 +124,25 @@ async function retry(task, count = 12) {
       return await task();
     } catch (e) {
       if (i + 1 >= count) throw e;
-      await wait(2000);
+      await timers.setTimeout(2000);
     }
+}
+
+async function checkLocalControl(tv, attempts) {
+  try {
+    return await retry(() => {
+      const state = tv.call('adb');
+      if (state !== 'device') throw Error('Local ADB unavailable.');
+      return state;
+    }, attempts);
+  } catch (error) {
+    throw Error(
+      'Milo could not verify on-device ADB. Check the second authorization prompt on the TV. ' +
+        'Some Fire OS builds block local ADB even when a computer can install apps. ' +
+        'See docs/compatibility.md#amazon-fire-tv. Last check: ' +
+        error.message,
+    );
+  }
 }
 
 export async function setup(
@@ -180,21 +200,23 @@ export async function setup(
     return;
   }
   if (doctor) {
-    const health = tv.health(),
-      connected = tv.call('adb') === 'device',
-      base = endpoint(tv.network());
+    const health = tv.health();
+    const localState = await checkLocalControl(tv, 1);
+    const base = endpoint(tv.network());
     const ready = await probe(base);
     console.log({
       localController: health.service === 'milo',
       stremioInstalled: true,
-      tvControl: connected,
+      tvControl: localState === 'device',
       publicEndpoint: true,
       unsignedRejected: true,
       paired: ready,
     });
-    if (!connected || !ready) throw Error('Rerun npm run setup to finish pairing.');
+    if (!ready) throw Error('Rerun npm run setup to finish pairing.');
     return;
   }
+  const hardware = inspectHardware(tv.shell);
+  if (hardware.fireTV) console.log(hardware.host);
   const installed = tv.shell('pm', 'list', 'packages', 'local.milo.host').includes('package:');
   if (!installed || args.includes('--rebuild')) {
     if (!(await yes('Install the locally signed Milo app on ' + serial + '?'))) return;
@@ -202,6 +224,9 @@ export async function setup(
   } else tv.shell('am', 'start', '-W', '-n', 'local.milo.host/.MainActivity');
   const configured = await retry(() => tv.call('configured'));
   if (!['yes', 'no'].includes(configured)) throw Error('Unexpected configuration state.');
+  console.log('Approve the second debugging prompt on the TV for its own local controller.');
+  await checkLocalControl(tv, 12);
+  console.log('On-device ADB verified. Test playback and HDMI power separately.');
   if (configured === 'no') {
     console.log(
       '\nCreate a custom en-US skill at https://developer.amazon.com/alexa/console/ask using your Echo account.',
@@ -229,7 +254,6 @@ export async function setup(
             subtitleCode: (await ask('Three-letter language code to present to Stremio  ')).toLowerCase(),
           }
         : {};
-    const hardware = inspectHardware(tv.shell);
     console.log('HDMI check — ' + hardware.power);
     const external =
       hardware.role === 'player' ||
@@ -247,11 +271,7 @@ export async function setup(
     )
       throw Error('Configuration failed.');
   }
-  console.log('Approve the second debugging prompt on the TV for its own local controller.');
   await retry(() => tv.health());
-  await retry(() => {
-    if (tv.call('adb') !== 'device') throw Error('Local control needs the TV authorization prompt.');
-  });
   if (!(await retry(() => tv.network())).running) {
     console.log('Connect the Milo app as its own Tailscale device. Use a network you administer.');
     const login = tv.call('login');

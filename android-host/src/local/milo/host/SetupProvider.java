@@ -71,7 +71,10 @@ public final class SetupProvider extends ContentProvider {
         case "source": value=local(c,"source",new String(Base64.decode(arg,Base64.NO_WRAP),"UTF-8"));break;
         case "adb":
           RuntimeSetup.run(c,"adb",Arrays.asList("connect","127.0.0.1:5555"));
-          value=RuntimeSetup.run(c,"adb",Arrays.asList("-s","127.0.0.1:5555","get-state")).trim();
+          // Exercise the local shell from the app, independently of the setup computer.
+          String sdk=RuntimeSetup.run(c,"adb",Arrays.asList("-s","127.0.0.1:5555",
+              "shell","getprop","ro.build.version.sdk")).trim();
+          value=String.valueOf(android.os.Build.VERSION.SDK_INT).equals(sdk)?"device":"unavailable";
           break;
         case "login":
           value=tail(c,"up","--hostname=milo-tv","--accept-dns=false","--timeout=6s");

@@ -11,10 +11,11 @@ Milo lets an Echo control Stremio on an Android TV device. The device runs the c
 ## Which device should I use?
 
 - **[Sticks and boxes](docs/compatibility.md#sticks-and-boxes)** — TiVo Stream 4K is the only player with playback, wake and standby observed on reference hardware. Google TV Streamer, Chromecast with Google TV, SHIELD TV, Xiaomi, onn. and others need device testing.
+- **[Fire TV Stick and Cube by generation](docs/compatibility.md#amazon-fire-tv)** — Fire OS 7 and 8 are experimental where on-device ADB works. Fire OS 5 and 6 are too old. Vega OS cannot run this APK. No Fire TV has verified playback and power through Milo.
 - **[Built-in TVs](docs/compatibility.md#built-in-tvs)** — Sony, TCL, Hisense, Philips and other Google TV or Android TV editions can be checked for playback while awake. No TV has verified hands-free self-wake through Milo.
-- **[TV power settings](docs/compatibility.md#tv-power-settings)** — Samsung Tizen, LG webOS, Roku, Xumo, VIZIO and Fire TV sets need an external player. Check the separate wake and standby options for your brand.
+- **[TV power settings](docs/compatibility.md#tv-power-settings)** — Samsung Tizen, LG webOS, Roku, Xumo, VIZIO and Fire TV sets need an external player for Milo’s HDMI power controls. Check the separate wake and standby options for your brand.
 
-Run `npm run compatibility` with [Android Platform Tools](docs/compatibility.md#check-your-device) to inspect an Android device before installing.
+Run `npm run compatibility` with [Android Platform Tools](docs/compatibility.md#check-your-device) to inspect an Android device before installing. Setup then checks on-device control before you create an Alexa skill.
 
 ## Try a title in 30 seconds
 
