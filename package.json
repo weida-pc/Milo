@@ -1,0 +1,25 @@
+{
+  "name": "milo-tv",
+  "version": "0.1.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "setup": "node tools/setup.mjs",
+    "build": "node tools/build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "demo": "node tools/demo.mjs",
+    "doctor": "node tools/setup.mjs --doctor",
+    "source": "node tools/setup.mjs --source",
+    "disconnect": "node tools/setup.mjs --close",
+    "compatibility": "node tools/setup.mjs --compatibility"
+  },
+  "dependencies": {
+    "ask-sdk-core": "^2.14.0",
+    "ask-sdk-express-adapter": "^2.14.0",
+    "express": "^5.1.0",
+    "fast-xml-parser": "^5.3.0"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

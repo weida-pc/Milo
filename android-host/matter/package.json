@@ -1,0 +1,10 @@
+{
+  "name": "milo-matter-power",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@matter/main": "0.18.1",
+    "@matter/nodejs": "0.18.1",
+    "esbuild": "0.25.12"
+  }
+}

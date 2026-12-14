@@ -1,0 +1,118 @@
+{
+  "interactionModel": {
+    "languageModel": {
+      "intents": [
+        {
+          "slots": [
+            {
+              "name": "title",
+              "type": "AMAZON.SearchQuery"
+            }
+          ],
+          "name": "PlayIntent",
+          "samples": [
+            "play {title}",
+            "watch {title}",
+            "find {title}",
+            "put on {title}",
+            "I want to watch {title}",
+            "I would like to watch {title}",
+            "I wanna watch {title}",
+            "start {title}"
+          ]
+        },
+        {
+          "slots": [],
+          "name": "StatusIntent",
+          "samples": [
+            "status",
+            "what is happening",
+            "is it playing",
+            "what is playing",
+            "did it work"
+          ]
+        },
+        {
+          "slots": [
+            {
+              "name": "number",
+              "type": "AMAZON.NUMBER"
+            }
+          ],
+          "name": "ChooseIntent",
+          "samples": [
+            "choose {number}",
+            "play number {number}",
+            "select {number}",
+            "option {number}"
+          ]
+        },
+        {
+          "slots": [
+            {
+              "name": "language",
+              "type": "AMAZON.Language"
+            }
+          ],
+          "name": "SubtitlesIntent",
+          "samples": [
+            "use {language} subtitles",
+            "{language} subtitles",
+            "set subtitles to {language}",
+            "show {language} subtitles"
+          ]
+        },
+        {
+          "slots": [],
+          "name": "PowerOnIntent",
+          "samples": [
+            "turn on the TV",
+            "switch the TV on",
+            "raise the curtain",
+            "power up"
+          ]
+        },
+        {
+          "slots": [],
+          "name": "PowerOffIntent",
+          "samples": [
+            "turn off the TV",
+            "switch the TV off",
+            "lower the curtain",
+            "power down"
+          ]
+        },
+        {
+          "name": "AMAZON.PauseIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.ResumeIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.StopIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.CancelIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.HelpIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.FallbackIntent",
+          "samples": []
+        },
+        {
+          "name": "AMAZON.NavigateHomeIntent",
+          "samples": []
+        }
+      ],
+      "types": [],
+      "invocationName": "milo"
+    }
+  }
+}

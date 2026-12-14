@@ -1,0 +1,10 @@
+{
+  "id": "org.milo.tv.sample",
+  "version": "0.1.0",
+  "name": "Milo sample",
+  "description": "A single playback check with The General (1926) at the Internet Archive.",
+  "resources": ["stream"],
+  "types": ["movie"],
+  "idPrefixes": ["tt0017925"],
+  "catalogs": []
+}

@@ -1,0 +1,116 @@
+[
+  {
+    "Package": "nodejs-lts",
+    "Version": "24.24.0-1",
+    "Filename": "pool/main/n/nodejs-lts/nodejs-lts_24.24.0-1_arm.deb",
+    "SHA256": "b1fdb34d34c795625f6d6d80760d2638f85933c27c6b67f6aa31dbd6906b83c8"
+  },
+  {
+    "Package": "libc++",
+    "Version": "30",
+    "Filename": "pool/main/libc/libc++/libc++_30_arm.deb",
+    "SHA256": "5d4e4dfea77402c0b3ee05b6cb4c73108bb69cc149e2d3a73d4ec6ee6919fd16"
+  },
+  {
+    "Package": "openssl",
+    "Version": "1:4.1.1",
+    "Filename": "pool/main/o/openssl/openssl_1:4.1.1_arm.deb",
+    "SHA256": "9ef587aa03aa07441a3508759cae89b0fe3aeb5f8c609c8d655b8c87a075eb10"
+  },
+  {
+    "Package": "ca-certificates",
+    "Version": "1:2026.12.03",
+    "Filename": "pool/main/c/ca-certificates/ca-certificates_1:2026.12.03_all.deb",
+    "SHA256": "88f0589eed0543064cf74b3c327e5dfe17a83dd00081e285c778872fddce7540"
+  },
+  {
+    "Package": "openssl3",
+    "Version": "3.6.5",
+    "Filename": "pool/main/o/openssl3/openssl3_3.6.5_arm.deb",
+    "SHA256": "21cc46f39704d2bcaf80f2a3640273e9ceb2b43af21854915fe60555cd40b880"
+  },
+  {
+    "Package": "zlib",
+    "Version": "1.4",
+    "Filename": "pool/main/z/zlib/zlib_1.4_arm.deb",
+    "SHA256": "a04f6ce4f36749b49a7ee0432e6fe3f235bdde95ed53f6b9f86138d58fbdc816"
+  },
+  {
+    "Package": "c-ares",
+    "Version": "1.34.9",
+    "Filename": "pool/main/c/c-ares/c-ares_1.34.9_arm.deb",
+    "SHA256": "6c9b77ed08a606c854ea73875f7fb8ae389f7752b49e2b473d589a418ce222d1"
+  },
+  {
+    "Package": "resolv-conf",
+    "Version": "1.3-1",
+    "Filename": "pool/main/r/resolv-conf/resolv-conf_1.3-1_all.deb",
+    "SHA256": "0305ab0dfde3fdc5adafb673f4b920d20f4532a19cbfa9981429e2428601e974"
+  },
+  {
+    "Package": "libicu",
+    "Version": "79.1",
+    "Filename": "pool/main/libi/libicu/libicu_79.1_arm.deb",
+    "SHA256": "0cd8ea9a4719da20e8ddeb05a3901c510880c56536ce7ea80b10609fb2933c7b"
+  },
+  {
+    "Package": "libsqlite",
+    "Version": "3.55.0",
+    "Filename": "pool/main/libs/libsqlite/libsqlite_3.55.0_arm.deb",
+    "SHA256": "0c4eb6a1530ecc1b6d7db602dd2b8ce09e1460487add26d035b53dcd961a0c5b"
+  },
+  {
+    "Package": "android-tools",
+    "Version": "37.0.1",
+    "Filename": "pool/main/a/android-tools/android-tools_37.0.1_arm.deb",
+    "SHA256": "41e96bb6bad9b8aa4549d4c6521d75d22010802206ea58c08d6ae1120ad37cf6"
+  },
+  {
+    "Package": "abseil-cpp",
+    "Version": "20260817.0",
+    "Filename": "pool/main/a/abseil-cpp/abseil-cpp_20260817.0_arm.deb",
+    "SHA256": "3a5efda64cf7c5d778258805de2a9dcaef00f4ebe6494a6da31998f07998df03"
+  },
+  {
+    "Package": "brotli",
+    "Version": "1.2.1",
+    "Filename": "pool/main/b/brotli/brotli_1.2.1_arm.deb",
+    "SHA256": "e10b91213cc34899fd915039ede172323e0d0fd58f5ae33bcc9e16589bd356a3"
+  },
+  {
+    "Package": "fmt",
+    "Version": "1:12.2.1",
+    "Filename": "pool/main/f/fmt/fmt_1:12.2.1_arm.deb",
+    "SHA256": "c5059e638ab4ee0dffec746ee7e68414eaf11102d5cdceaab457adee251f9dc0"
+  },
+  {
+    "Package": "liblz4",
+    "Version": "1.11.1",
+    "Filename": "pool/main/libl/liblz4/liblz4_1.11.1_arm.deb",
+    "SHA256": "0b41dcfdc35a60459dbbce393d49ef14251eafe6277bc1f22476b18b3337c198"
+  },
+  {
+    "Package": "libprotobuf",
+    "Version": "2:36.2-1",
+    "Filename": "pool/main/libp/libprotobuf/libprotobuf_2:36.2-1_arm.deb",
+    "SHA256": "3f1df22e7a5026185674e50db0c2bde5dffff782919a2d2d3b8d88d26abb205b"
+  },
+  {
+    "Package": "pcre2",
+    "Version": "10.49",
+    "Filename": "pool/main/p/pcre2/pcre2_10.49_arm.deb",
+    "SHA256": "27fb90cbb86a3bd290b816a6f8386a448f59dfb17af54e17b8493bff3738d581"
+  },
+  {
+    "Package": "zstd",
+    "Version": "1.6.0",
+    "Filename": "pool/main/z/zstd/zstd_1.6.0_arm.deb",
+    "SHA256": "e74a53b61dadc85844112b401c6999f79aa3d42b970f16dcdc1085c430076251"
+  },
+  {
+    "Package": "liblzma",
+    "Version": "5.8.5",
+    "Filename": "pool/main/libl/liblzma/liblzma_5.8.5_arm.deb",
+    "SHA256": "7b9c58e6ce49408857323d0be7a58a5b44a5ccee47b710a4e4d1b6acf1799332"
+  }
+]
