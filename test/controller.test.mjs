@@ -278,15 +278,22 @@ test('a failed source falls back to another and verifies video and audio before 
   assert.equal(job.audioWritesAdvanced, true);
   assert.ok(job.events.some((e) => e.event === 'source_failed'));
 });
-test('Alexa natural title request reaches the same controller without claiming completion', async () => {
+test('Alexa acknowledges the requested title without reading the year while lookup is pending', async () => {
   const calls = [];
-  const skill = createSkill({ submit: (...a) => calls.push(a) }, config());
+  const skill = createSkill(
+    {
+      submit: (...args) => {
+        calls.push(args);
+        return { status: 'queued' };
+      },
+    },
+    config(),
+  );
   const result = await skill.invoke(
     envelope('PlayIntent', { title: { name: 'title', value: 'Example 2021' } }),
   );
   assert.equal(calls[0][0].query, 'Example 2021');
-  assert.match(result.response.outputSpeech.ssml, /finding/);
-  assert.doesNotMatch(result.response.outputSpeech.ssml, /is playing/);
+  assert.equal(result.response.outputSpeech.ssml, '<speak>Playing Example.</speak>');
 });
 test('Alexa rejects a different account before any TV command', async () => {
   let called = false;

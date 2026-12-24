@@ -6,7 +6,28 @@
           "slots": [
             {
               "name": "title",
-              "type": "AMAZON.SearchQuery"
+              "type": "AMAZON.SearchQuery",
+              "samples": [
+                "{title}",
+                "play {title}",
+                "watch {title}",
+                "fetch {title}",
+                "resume {title}",
+                "continue {title}",
+                "put on {title}",
+                "put {title} on",
+                "stream {title}",
+                "start {title}",
+                "start playing {title}",
+                "show me {title}",
+                "keep watching {title}",
+                "continue watching {title}",
+                "resume watching {title}",
+                "please play {title}",
+                "can you play {title}",
+                "I want to watch {title}",
+                "let's watch {title}"
+              ]
             }
           ],
           "name": "PlayIntent",
@@ -14,11 +35,56 @@
             "play {title}",
             "watch {title}",
             "find {title}",
+            "fetch {title}",
+            "get {title}",
+            "for {title}",
             "put on {title}",
+            "put {title} on",
+            "play me {title}",
+            "play {title} for me",
+            "play {title} please",
+            "play {title} on my TV",
+            "play {title} on the TV",
+            "watch {title} on my TV",
+            "stream {title}",
+            "show me {title}",
+            "pull up {title}",
+            "bring up {title}",
+            "turn on {title}",
+            "start {title}",
+            "start playing {title}",
+            "start watching {title}",
+            "let's watch {title}",
             "I want to watch {title}",
             "I would like to watch {title}",
             "I wanna watch {title}",
-            "start {title}"
+            "I'd like to watch {title}",
+            "I want to see {title}",
+            "I wanna see {title}",
+            "I would like to see {title}",
+            "let me watch {title}",
+            "please play {title}",
+            "please put on {title}",
+            "please stream {title}",
+            "can you play {title}",
+            "could you play {title}",
+            "would you play {title}",
+            "can you please play {title}",
+            "can you put on {title}",
+            "could you put on {title}",
+            "can we watch {title}",
+            "can I watch {title}",
+            "continue {title}",
+            "resume {title}",
+            "continue watching {title}",
+            "resume watching {title}",
+            "keep watching {title}",
+            "continue playing {title}",
+            "resume playing {title}",
+            "keep playing {title}",
+            "go back to {title}",
+            "get back to {title}",
+            "pick up where I left off with {title}"
           ]
         },
         {
@@ -67,7 +133,14 @@
           "name": "PowerOnIntent",
           "samples": [
             "turn on the TV",
+            "turn on TV",
+            "turn on my TV",
+            "turn the TV on",
+            "turn my TV on",
             "switch the TV on",
+            "switch on the TV",
+            "turn on the television",
+            "power on the TV",
             "raise the curtain",
             "power up"
           ]
@@ -77,7 +150,14 @@
           "name": "PowerOffIntent",
           "samples": [
             "turn off the TV",
+            "turn off TV",
+            "turn off my TV",
+            "turn the TV off",
+            "turn my TV off",
             "switch the TV off",
+            "switch off the TV",
+            "turn off the television",
+            "power off the TV",
             "lower the curtain",
             "power down"
           ]
@@ -113,6 +193,38 @@
       ],
       "types": [],
       "invocationName": "milo"
-    }
+    },
+    "dialog": {
+      "delegationStrategy": "SKILL_RESPONSE",
+      "intents": [
+        {
+          "name": "PlayIntent",
+          "confirmationRequired": false,
+          "prompts": {},
+          "slots": [
+            {
+              "name": "title",
+              "type": "AMAZON.SearchQuery",
+              "confirmationRequired": false,
+              "elicitationRequired": true,
+              "prompts": {
+                "elicitation": "Elicit.Title"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "prompts": [
+      {
+        "id": "Elicit.Title",
+        "variations": [
+          {
+            "type": "PlainText",
+            "value": "Title?"
+          }
+        ]
+      }
+    ]
   }
 }

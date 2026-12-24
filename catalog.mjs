@@ -183,7 +183,8 @@ export function parseRequest(input) {
       type = 'series';
       title = next[1] || '';
     }
-    title = title.replace(/(?:^|[\s,]+)(?:season\s+(.+?)[\s,]+)?episode\s+(.+)$/i, (match, s, e) => {
+    // "Episode three of …" and "… episode three" share number, year and range checks.
+    const readEpisode = (match, s, e, show) => {
       const sn = s ? episodeNumber(s) : 1,
         en = episodeNumber(e);
       if (sn === null || en === null) return match;
@@ -191,8 +192,16 @@ export function parseRequest(input) {
       season = sn;
       episode = en;
       seasonSpecified = Boolean(s);
-      return '';
-    });
+      return show;
+    };
+    title = title.replace(
+      /^(?:season\s+(.+?)[\s,]+)?episode\s+(.+?)\s+(?:of|from)\s+(.+)$/i,
+      readEpisode,
+    );
+    if (episode === undefined)
+      title = title.replace(/(?:^|[\s,]+)(?:season\s+(.+?)[\s,]+)?episode\s+(.+)$/i, (match, s, e) =>
+        readEpisode(match, s, e, ''),
+      );
   }
   const release = releaseYearSuffix(title.trim().replace(/,+$/, ''));
   title = release.title.trim();

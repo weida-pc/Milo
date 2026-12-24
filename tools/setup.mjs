@@ -270,6 +270,10 @@ export async function setup(
       'configured'
     )
       throw Error('Configuration failed.');
+  } else if (args.includes('--rebuild')) {
+    console.log(
+      'Keep your existing skill. Replace the entire interaction model with alexa/en-US.json, save and build it.',
+    );
   }
   await retry(() => tv.health());
   if (!(await retry(() => tv.network())).running) {

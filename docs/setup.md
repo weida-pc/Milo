@@ -39,6 +39,7 @@ Allow time for a first build and two account sign-ins. Use a trusted home networ
 
 - Run `npm run doctor` in the same project folder. It checks local control, the Stremio package, endpoint, rejection of unsigned commands and pairing. It never launches a video.
 - In sample mode, say **“Alexa, ask Milo to play The General nineteen twenty six.”** The video comes from the [Internet Archive](https://archive.org/details/TheGeneral1926). The film is silent. It is a poor test for dialogue or subtitle timing.
+- On the paired Echo, try **“Alexa, use Milo to play The General nineteen twenty six.”** Expect a short “Playing The General.” Then try **“Alexa, open the Milo skill.”** Wait for the listening light and say **“The General nineteen twenty six.”** Check the TV in both cases. These exercise separate paths for a single command and a follow-up title.
 - For other titles, run `npm run source` and enter your add-on manifest. Type `demo` to switch back. This preserves pairing and bookmarks.
 - Check a familiar episode, pause, then ask to play your show again. Finally, turn off the computer and repeat the request. For a separate HDMI player with CEC enabled, test from TV standby too. Verify actual picture, sound and subtitles. A successful catalog match alone does not establish playback.
 
@@ -48,6 +49,9 @@ Allow time for a first build and two account sign-ins. Use a trusted home networ
 | --- | --- |
 | “Milo could not verify on-device ADB” | Check the TV for a second authorization prompt. Some [Fire OS builds](compatibility.md#amazon-fire-tv) block local ADB even if installation succeeds. Stop here if the app cannot verify local access. |
 | “Skill not supported” | Verify the Echo's registered account, English (US), development testing and the completed model build. Say “Alexa, open the Milo skill.” |
+| Alexa asks to connect a video device or opens a different service | Start with “Alexa, ask Milo to play …” or “Alexa, use Milo to play …”. If an Alexa routine intercepts the phrase, test an unused phrase. A routine that only opens Milo gives it no title. |
+| Milo gives a long greeting or ignores a bare title | Check that the TV app and the complete skill model were both updated. The first launch during pairing must still give a code. Alexa controls its own announcements. |
+| Milo says “Playing …” but the screen stays blank | Ask Milo for status. The short reply can precede catalog results, source selection and the TV waking up. Check the result on screen. |
 | Wrong account or expired digits | Wait five minutes for a pending code to expire. Open Milo from the intended Echo. Five wrong codes invalidate the attempt. |
 | Endpoint unreachable | Rerun setup and check that the Tailscale node is online and authorized for Funnel. If the node name changed, update the skill endpoint. |
 | Every other title fails | Run `npm run source`. The built-in demo supplies only one title. Confirm that the add-on supports IMDb IDs and direct streams. |
@@ -58,7 +62,11 @@ Allow time for a first build and two account sign-ins. Use a trusted home networ
 
 ## Update or remove
 
-- Back up `.local` privately. Put it in the updated project folder, then run `npm run setup -- --rebuild`. Keep your original skill. Rebuild the interaction model using the current JSON file. The subtitle intent now uses Alexa’s built-in language slot.
+1. Back up `.local` privately and keep it in the updated project folder so the APK uses your original signing key. Keep your skill ID, endpoint and pairing.
+2. In the **existing** skill, open **Build → Interaction Model → JSON Editor** for English (US). Back up any custom phrases. Replace the entire model with [en-US.json](../alexa/en-US.json), including `dialog` and `prompts`. Select **Save Model** and **Build Model**. Wait for success.
+3. Run `npm run setup -- --rebuild` and install the updated app. Run `npm run doctor`, then repeat the [voice tests](#5-verify-the-whole-path) with a title available from your configured source.
+
+### Disconnect or remove Milo
 - Run `npm run disconnect` to request Funnel shutdown for the Milo node. Verify the endpoint is unreachable. The Matter switch and local control are separate.
 - For removal, delete the Milo switch in Alexa, disable the development skill, remove the Milo device from Tailscale and uninstall Milo from Android TV. Revoke debugging permissions you no longer need. Removing the app also removes its local pairing and bookmarks.
 - For a different Amazon account or Skill ID, remove the existing pairing by clearing the Milo app's data and remove the old Tailscale node. Repeat setup. This resets local history.

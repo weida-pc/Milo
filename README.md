@@ -1,6 +1,6 @@
 # Milo
 
-**“Alexa, play The Office season two episode three using Milo.”**
+**“Alexa, ask Milo to play The Office season two episode three.”**
 
 Milo lets an Echo control Stremio on an Android TV device. The device runs the controller, so the setup computer can shut down. You can ask for a new title without creating a routine for it.
 
@@ -19,13 +19,21 @@ Run `npm run compatibility` with [Android Platform Tools](docs/compatibility.md#
 
 ## Try a title in 30 seconds
 
-With [Node.js 24](https://nodejs.org/) installed, extract the ZIP, open a terminal in the Milo folder and run
+With [Node.js 24](https://nodejs.org/) installed, extract the ZIP, open a terminal in the Milo folder and try a sentence offline. No installation, TV, account or API key is needed beyond Node.
+
+```sh
+npm run demo -- --offline "Alexa, use Milo to play season two episode three of The Office 2005 with Spanish subtitles"
+```
+
+Check the output for *The Office*, 2005, season 2, episode 3 and Spanish subtitles. This tests text parsing. Only a real Echo can show whether Alexa sends your spoken request to Milo.
+
+To look up an episode in the online Cinemeta catalog, omit `--offline`.
 
 ```sh
 npm run demo -- "the show The Office 2005 season one episode two"
 ```
 
-You should see **The Office (2005) S1 E2 Diversity Day**. This only queries the online Cinemeta catalog. It needs no TV, Amazon login or API key.
+You should see **The Office (2005) S1 E2 Diversity Day**. Neither demo starts playback.
 
 ## Set up your living room
 
@@ -48,14 +56,22 @@ The sample has one film. Milo supplies no subscription, media library or paid pr
 
 | Goal | One request |
 | --- | --- |
-| Pick a film | “Alexa, play Arrival twenty sixteen using Milo.” |
-| Continue watching | “Alexa, ask Milo to play my show.” |
+| Pick a film | “Alexa, ask Milo to play Arrival twenty sixteen.” |
+| Name an episode first | “Alexa, use Milo to play season two episode three of The Office.” |
+| Start a show | “Alexa, tell Milo to put on The Office.” |
+| Continue watching | “Alexa, ask Milo to keep watching my show.” |
 | Skip ahead | “Alexa, ask Milo to play the next episode.” |
 | Choose subtitles | “Alexa, ask Milo to play The Office with Spanish subtitles.” |
 | Check playback | “Alexa, ask Milo for status.” |
 | Control power | “Alexa, ask Milo to turn off the TV.” |
 
-Keep **using Milo** or **ask Milo** in requests for arbitrary titles. Amazon decides where bare “play” requests go. Music can keep using its usual Alexa service. [Supported ways of invoking skills](https://developer.amazon.com/en-US/docs/alexa/custom-skills/understanding-how-users-invoke-custom-skills.html)
+**Say Milo first** if Alexa asks you to connect a video device. Amazon can send “play … using Milo” to its own TV service. Leave Milo out for music. [Amazon’s invocation guide](https://developer.amazon.com/en-US/docs/alexa/custom-skills/understanding-how-users-invoke-custom-skills.html)
+
+**For a two-step request**, say “Alexa, open the Milo skill.” After pairing, wait for the listening light and say just “The Office.” Milo skips its greeting. Alexa+ may still announce the switch to a skill.
+
+**“Playing The Office”** means Milo accepted the request. If the screen stays blank, say “Alexa, ask Milo for status.” For multiple matches, say “choose two” while Alexa is listening or add a release year.
+
+Already using Milo? [Update the TV app and Alexa model together](docs/setup.md#update-or-remove) to enable the new phrasing and quiet launch.
 
 ## Check compatibility first
 

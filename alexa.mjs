@@ -1,5 +1,29 @@
 import Alexa from 'ask-sdk-core';
-import { audioRequest } from './catalog.mjs';
+import { audioRequest, parseRequest } from './catalog.mjs';
+import { isControlWord, videoQuery } from './voice.mjs';
+
+function listenForTitle(response, prompt = 'Title?') {
+  return response
+    .speak(prompt)
+    .addElicitSlotDirective('title', {
+      name: 'PlayIntent',
+      confirmationStatus: 'NONE',
+      slots: { title: { name: 'title', confirmationStatus: 'NONE' } },
+    })
+    .withShouldEndSession(false)
+    .getResponse();
+}
+
+function acknowledgement(job, query) {
+  let name = job?.title?.name || job?.command?.selected?.name;
+  if (!name && query) {
+    const parsed = parseRequest(query);
+    name = parsed.title || (parsed.reference === 'next' ? 'the next episode' : '');
+  }
+  if (!name || name.length > 100) return 'Starting playback.';
+  return 'Playing ' + name + (/[.!?]$/.test(name) ? '' : '.');
+}
+
 const words = { one: 1, first: 1, two: 2, second: 2, three: 3, third: 3, four: 4, fourth: 4 };
 const escapeXml = (text) =>
   String(text).replace(
@@ -55,12 +79,19 @@ export function createSkill(controller, config, options = {}) {
                 .getResponse()
             : say(statusSpeech(job));
         if (request.type === 'SessionEndedRequest') return response.getResponse();
-        if (request.type === 'LaunchRequest')
-          return response
-            .speak('This is Milo for your TV. What would you like to watch?')
-            .reprompt('Say play followed by the title, or say status.')
-            .getResponse();
+        if (request.type === 'LaunchRequest') return listenForTitle(response, '<break time="100ms"/>');
         if (request.type !== 'IntentRequest') return say('Please ask me to play a title.');
+        const confirmPlay = async (job, query) => {
+          // Catch fast matches, choices and errors without waiting for the whole stream to start.
+          const deadline = Date.now() + 1600;
+          while (job?.status === 'running' && !job.title && !job.command?.selected && Date.now() < deadline)
+            await new Promise((resolve) => setTimeout(resolve, 80));
+          if (['needs_choice', 'failed', 'cancelled', 'interrupted'].includes(job?.status)) return report(job);
+          return response
+            .speak(escapeXml(acknowledgement(job, query)))
+            .withShouldEndSession(true)
+            .getResponse();
+        };
         const name = request.intent.name,
           slots = request.intent.slots || {},
           id = request.requestId;
@@ -114,8 +145,7 @@ export function createSkill(controller, config, options = {}) {
         }
         if (name === 'ChooseIntent') {
           const value = slots.number?.value;
-          controller.choose(Number(value) || words[value?.toLowerCase()], id);
-          return say('Starting your selected title.');
+          return confirmPlay(controller.choose(Number(value) || words[value?.toLowerCase()], id));
         }
         const map = {
           PlayIntent: 'play',
@@ -128,16 +158,14 @@ export function createSkill(controller, config, options = {}) {
           SubtitlesIntent: 'subtitles',
         };
         const action = map[name];
-        if (!action)
-          return response
-            .speak('I did not catch that. Say play followed by a movie title and year.')
-            .reprompt('What title should I play?')
-            .getResponse();
+        if (!action) return listenForTitle(response);
         if (action.startsWith('power_') && !['webhook', 'cec'].includes(config.power.mode))
           return say('TV power is not connected yet. I can control playback, but TV power is not ready.');
         const command = { action };
         if (action === 'play') {
-          command.query = slots.title?.value;
+          command.query = videoQuery(slots.title?.value, request.dialogState === 'IN_PROGRESS');
+          if (!command.query) return listenForTitle(response);
+          if (isControlWord(command.query)) return response.withShouldEndSession(true).getResponse();
           if (audioRequest(command.query))
             return response
               .speak('For music or audio, ask Alexa directly.')
@@ -149,25 +177,7 @@ export function createSkill(controller, config, options = {}) {
           command.preference = language.trim();
         }
         const job = controller.submit(command, id);
-        if (action === 'play' && job?.id) {
-          // Give quick catalog results time to arrive while leaving room for both network hops.
-          const deadline = Date.now() + 1600;
-          while (job.status === 'running' && !job.title && Date.now() < deadline) {
-            await new Promise((resolve) => setTimeout(resolve, 80));
-          }
-          if (['needs_choice', 'failed'].includes(job.status)) return report(job);
-        }
-        // Playback can take longer than Alexa's eight-second response window.
-        const resolvedTitle = job?.title
-          ? `${job.title.name}${job.title.type === 'series' && job.title.episode ? `, season ${job.title.season}, episode ${job.title.episode}` : job.title.year ? `, ${job.title.year}` : ''}`
-          : null;
-        if (action === 'play')
-          return response
-            .speak(
-              escapeXml(resolvedTitle ? `I am starting ${resolvedTitle}.` : `I am finding ${command.query}.`),
-            )
-            .withShouldEndSession(true)
-            .getResponse();
+        if (action === 'play') return confirmPlay(job, command.query);
         return say(
           action === 'subtitles'
             ? 'Selecting the subtitles.'

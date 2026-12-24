@@ -134,7 +134,7 @@ test('viewing context survives a controller restart and excludes failed searches
   assert.match(job.error, /Test stops/);
 });
 
-test('Alexa acknowledges the resolved show and exact episode after correcting the transcription', async () => {
+test('Alexa acknowledges only the resolved show name after correcting the transcription', async () => {
   const skill = createSkill(
     { submit: () => ({ id: 'job', status: 'running', title: { ...recent, episode: 3 } }) },
     {},
@@ -148,8 +148,7 @@ test('Alexa acknowledges the resolved show and exact episode after correcting th
       intent: { name: 'PlayIntent', slots: { title: { value: 'sunsat season one episode three' } } },
     },
   });
-  assert.match(result.response.outputSpeech.ssml, /starting Sun Set, season 1, episode 3/);
-  assert.doesNotMatch(result.response.outputSpeech.ssml, /is playing|starting sunsat/);
+  assert.equal(result.response.outputSpeech.ssml, '<speak>Playing Sun Set.</speak>');
 });
 
 test('a single request from a new Alexa session starts playback without a launch prompt or a second turn', async () => {
@@ -175,8 +174,7 @@ test('a single request from a new Alexa session starts playback without a launch
   });
   assert.equal(calls.length, 1);
   assert.equal(calls[0].action, 'play');
-  assert.match(reply.response.outputSpeech.ssml, /starting Sun Set, season 1, episode 3/);
-  assert.doesNotMatch(reply.response.outputSpeech.ssml, /What would|Ask Milo|status if/);
+  assert.equal(reply.response.outputSpeech.ssml, '<speak>Playing Sun Set.</speak>');
   assert.equal(reply.response.shouldEndSession, true);
   assert.equal(reply.response.reprompt, undefined);
 });

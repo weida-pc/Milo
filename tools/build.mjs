@@ -55,6 +55,8 @@ const inputFiles = [
   'device.mjs',
   'direct-playback.mjs',
   'alexa.mjs',
+  'voice.mjs',
+  'alexa/en-US.json',
   'subtitle-addon.mjs',
   'tv-power.mjs',
   'continue-show.mjs',
@@ -163,8 +165,7 @@ export async function build() {
     matter = path.join(host, 'matter');
   console.log('Preparing the TV runtime and isolated production dependencies…');
   run(process.execPath, ['android-host/prepare-runtime.mjs'], { env: { ...env, MILO_BUILD: work } });
-  for (const file of inputFiles) fs.copyFileSync(path.join(root, file), path.join(backend, file));
-  for (const file of ['demo/manifest.json', 'demo/stream/movie/tt0017925.json']) {
+  for (const file of [...inputFiles, 'demo/manifest.json', 'demo/stream/movie/tt0017925.json']) {
     dir(path.dirname(path.join(backend, file)));
     fs.copyFileSync(path.join(root, file), path.join(backend, file));
   }

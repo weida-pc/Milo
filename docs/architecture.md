@@ -1,4 +1,4 @@
-# What happens after “Alexa, play … using Milo”
+# What happens after “Alexa, ask Milo to play …”
 
 ```mermaid
 flowchart LR
@@ -21,6 +21,15 @@ flowchart LR
 Amazon recognizes speech and maps it to one of the intents in [the US English model](../alexa/en-US.json). A play request carries free-form title text. Amazon handles invocation, including any confusion with names of other services. The TV receives a structured request. It does not need a microphone or an LLM.
 
 The Java service launches Node and a dedicated userspace Tailscale daemon. The Alexa SDK verifies Amazon's signature, request time and skill ID. Until the first local confirmation, the only useful voice request is to open Milo for pairing. The owner ID represents an Amazon account. Household members share bookmarks.
+
+## Two ways to ask for a title
+
+- **One sentence.** Amazon handles “ask Milo to” or “use Milo to” and sends a `PlayIntent` with a free-form `AMAZON.SearchQuery` slot. [The voice parser](../voice.mjs) also recognizes complete commands left in that slot. If Alexa routes the command to its own TV service, the skill gets no request to correct.
+- **Open, then name the title.** On a paired launch, Milo returns [`Dialog.ElicitSlot`](https://developer.amazon.com/en-US/docs/alexa/custom-skills/dialog-interface-reference.html) with a short silent break and a new `PlayIntent`. The bare `{title}` sample belongs only in the [slot samples](https://developer.amazon.com/en-US/docs/alexa/custom-skills/slot-type-reference.html#searchquery). A missing title gets the short prompt “Title?”.
+
+The skill waits up to 1.6 seconds for a fast title match, a choice or an error. When a lookup takes longer, Milo acknowledges the requested title while the job continues. A status request checks the job or Stremio session separately.
+
+To add a phrase, edit the English model and include one `{title}` in each playback sample. Keep Alexa's wake word and skill name out of the sample. The TV reads that same file, matching longer phrases first. Run `node --test test/voice-phrases.test.mjs` after installing dependencies, then [rebuild both sides](setup.md#update-or-remove). The tests simulate requests after Amazon's speech recognition and routing.
 
 ## Matching and playback
 
